@@ -1,0 +1,16 @@
+# Replit configuration for Smart Compiler
+run = "python app_advanced.py"
+entrypoint = "app_advanced.py"
+
+[nix]
+channel = "stable-23_11"
+
+[[ports]]
+localPort = 5000
+externalPort = 80
+
+[[nix.packages]]
+package = "python310"
+
+[[nix.packages]]
+package = "graphviz"

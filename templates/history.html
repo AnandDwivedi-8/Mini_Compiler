@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Compilation History - Smart Compiler</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .navbar {
+            background: rgba(0, 0, 0, 0.8) !important;
+            backdrop-filter: blur(10px);
+            border-bottom: 2px solid #667eea;
+        }
+
+        .navbar-brand {
+            font-weight: bold;
+            font-size: 1.5rem;
+            color: #667eea !important;
+        }
+
+        .container-main {
+            margin-top: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            margin-bottom: 2rem;
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-weight: bold;
+            padding: 20px;
+            border-bottom: 3px solid #667eea;
+            border-radius: 15px 15px 0 0;
+        }
+
+        table {
+            background: white;
+            border-radius: 10px;
+        }
+
+        table thead {
+            background: #f5f5f5;
+            border-bottom: 2px solid #667eea;
+        }
+
+        table th {
+            color: #667eea;
+            font-weight: bold;
+            padding: 15px;
+        }
+
+        table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        table tbody tr:hover {
+            background: #f9f9f9;
+        }
+
+        .badge {
+            font-size: 12px;
+            padding: 8px 12px;
+        }
+
+        .filters {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .filters input {
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            padding: 10px;
+            font-size: 14px;
+        }
+
+        .filters input:focus {
+            border-color: #667eea;
+            outline: none;
+        }
+
+        .pagination {
+            justify-content: center;
+            margin-top: 1rem;
+        }
+
+        .nav-tabs .nav-link {
+            color: #333 !important;
+            background-color: #f0f0f0 !important;
+            border: none !important;
+            border-bottom: 3px solid transparent !important;
+            font-weight: bold !important;
+            transition: all 0.3s !important;
+            margin-right: 5px !important;
+            border-radius: 8px 8px 0 0 !important;
+        }
+
+        .nav-tabs .nav-link:hover {
+            background-color: #e8e8e8 !important;
+            color: #667eea !important;
+        }
+
+        .nav-tabs .nav-link.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+            color: white !important;
+            border-bottom-color: #667eea !important;
+            border-radius: 10px 10px 0 0 !important;
+        }
+
+        footer {
+            background: rgba(0, 0, 0, 0.8);
+            color: #fff;
+            text-align: center;
+            padding: 20px;
+            margin-top: 3rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        .empty-state i {
+            font-size: 48px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-microchip"></i> Smart AI Compiler
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/"><i class="fas fa-code"></i> Compiler</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/history"><i class="fas fa-history"></i> History</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid container-main">
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="card">
+                    <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+                        <div><i class="fas fa-history"></i> Compilation History</div>
+                        <div>
+                            <button class="btn btn-warning btn-sm" id="deleteSelectedBtn" onclick="deleteSelected()" style="background: #ff9800; border: none; display: none; margin-right: 10px;">
+                                <i class="fas fa-trash-alt"></i> Delete Selected (<span id="selectCount">0</span>)
+                            </button>
+                            <button class="btn btn-danger btn-sm" onclick="clearAllHistory()" style="background: #dc3545; border: none;">
+                                <i class="fas fa-trash-alt"></i> Clear All History
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <!-- Filters -->
+                        <div class="filters">
+                            <input type="text" id="searchFilter" placeholder="Search..." class="form-control">
+                            <input type="number" id="minImprovement" placeholder="Min Improvement %" class="form-control" style="max-width: 150px;">
+                            <button class="btn btn-outline-secondary" onclick="clearFilters()">
+                                <i class="fas fa-times"></i> Clear
+                            </button>
+                        </div>
+
+                        <!-- Table -->
+                        <div style="overflow-x: auto;">
+                            <table class="table table-hover" id="historyTable">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 40px;"><input type="checkbox" id="selectAllCheckbox" onchange="toggleSelectAll(this)"></th>
+                                        <th>#</th>
+                                        <th>Source Code</th>
+                                        <th>Optimization</th>
+                                        <th>Improvement %</th>
+                                        <th>Execution Time</th>
+                                        <th>Compiled At</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tableBody"></tbody>
+                            </table>
+                        </div>
+
+                        <!-- Empty State -->
+                        <div id="emptyState" class="empty-state" style="display: none;">
+                            <i class="fas fa-inbox"></i>
+                            <h4>No compilation history yet</h4>
+                            <p>Start by <a href="/">compiling some code</a></p>
+                        </div>
+
+                        <!-- Pagination -->
+                        <nav aria-label="Page navigation">
+                            <ul class="pagination" id="pagination"></ul>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 Smart AI Compiler - Compilation History</p>
+    </footer>
+
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let allHistory = [];
+        const pageSize = 10;
+        let currentPage = 1;
+        let selectedIds = new Set();
+        
+        function viewResult(resultId) {
+            if (resultId) {
+                fetch(`/api/results/${resultId}`)
+                    .then(r => r.json())
+                    .then(data => {
+                        sessionStorage.setItem('viewingResult', JSON.stringify(data));
+                        window.location.href = '/';
+                    })
+                    .catch(err => alert('Error loading result: ' + err.message));
+            }
+        }
+
+        function updateSelectedCount() {
+            const count = selectedIds.size;
+            document.getElementById('selectCount').textContent = count;
+            const btn = document.getElementById('deleteSelectedBtn');
+            if (count > 0) {
+                btn.style.display = 'inline-block';
+            } else {
+                btn.style.display = 'none';
+            }
+        }
+
+        function toggleSelectAll(checkbox) {
+            const checkboxes = document.querySelectorAll('input[name="resultCheckbox"]');
+            checkboxes.forEach(cb => {
+                cb.checked = checkbox.checked;
+                const resultId = parseInt(cb.value);
+                if (checkbox.checked) {
+                    selectedIds.add(resultId);
+                } else {
+                    selectedIds.delete(resultId);
+                }
+            });
+            updateSelectedCount();
+        }
+
+        function toggleResultCheckbox(checkbox) {
+            const resultId = parseInt(checkbox.value);
+            if (checkbox.checked) {
+                selectedIds.add(resultId);
+            } else {
+                selectedIds.delete(resultId);
+                document.getElementById('selectAllCheckbox').checked = false;
+            }
+            updateSelectedCount();
+        }
+
+        async function deleteSelected() {
+            if (selectedIds.size === 0) {
+                alert('No items selected');
+                return;
+            }
+            
+            if (!confirm(`Delete ${selectedIds.size} compilation(s)? This cannot be undone.`)) {
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/history/clear', {
+                    method: 'DELETE',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({result_ids: Array.from(selectedIds)})
+                });
+                const data = await response.json();
+                if (data.success) {
+                    alert(`Deleted ${selectedIds.size} compilation(s) successfully!`);
+                    selectedIds.clear();
+                    document.getElementById('selectAllCheckbox').checked = false;
+                    loadHistory();
+                    localStorage.setItem('historyUpdated', Date.now());
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            } catch (error) {
+                alert('Error deleting: ' + error.message);
+            }
+        }
+
+        async function clearAllHistory() {
+            if (!confirm('Are you sure you want to delete ALL compilation history? This cannot be undone.')) {
+                return;
+            }
+            try {
+                const response = await fetch('/api/history/clear', {
+                    method: 'DELETE',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({result_ids: []})
+                });
+                const data = await response.json();
+                if (data.success) {
+                    alert('All history cleared successfully!');
+                    allHistory = [];
+                    selectedIds.clear();
+                    loadHistory();
+                    localStorage.setItem('historyUpdated', Date.now());
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            } catch (error) {
+                alert('Error clearing history: ' + error.message);
+            }
+        }
+
+        async function loadHistory() {
+            try {
+                const response = await fetch('/api/history');
+                allHistory = await response.json();
+                
+                if (allHistory.length === 0) {
+                    document.getElementById('emptyState').style.display = 'block';
+                    document.getElementById('historyTable').style.display = 'none';
+                } else {
+                    document.getElementById('emptyState').style.display = 'none';
+                    document.getElementById('historyTable').style.display = 'table';
+                    displayTable(1);
+                }
+            } catch (error) {
+                console.error('Error loading history:', error);
+            }
+        }
+
+        function displayTable(page) {
+            currentPage = page;
+            
+            let filtered = allHistory.filter(h => {
+                const search = document.getElementById('searchFilter').value.toLowerCase();
+                const minImprovement = parseFloat(document.getElementById('minImprovement').value) || 0;
+                
+                return (
+                    h.optimization_applied.toLowerCase().includes(search) &&
+                    h.improvement_percent >= minImprovement
+                );
+            });
+
+            const start = (page - 1) * pageSize;
+            const end = start + pageSize;
+            const paginated = filtered.slice(start, end);
+
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = paginated.map((h, i) => `
+                <tr style="transition: all 0.3s;">
+                    <td>
+                        <input type="checkbox" name="resultCheckbox" value="${h.result_id}" 
+                               onchange="toggleResultCheckbox(this)" ${selectedIds.has(h.result_id) ? 'checked' : ''}>
+                    </td>
+                    <td><strong>${start + i + 1}</strong></td>
+                    <td style="cursor: pointer; color: #667eea;" onclick="viewResult(${h.result_id})">
+                        <code style="background: #f5f5f5; padding: 5px 10px; border-radius: 5px; font-size: 0.85rem; display: inline-block; max-width: 300px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                            ${h.source_code_preview.replace(/\n/g, ' ')}
+                        </code>
+                    </td>
+                    <td><span class="badge bg-info">${h.optimization_applied}</span></td>
+                    <td>
+                        <span class="badge" style="background: linear-gradient(135deg, #4caf50 0%, #45a049 100%); color: white;">${h.improvement_percent.toFixed(2)}%</span>
+                    </td>
+                    <td>${h.execution_time_ms.toFixed(2)}ms</td>
+                    <td><small>${new Date(h.timestamp).toLocaleString()}</small></td>
+                </tr>
+            `).join('');
+
+            document.getElementById('emptyState').style.display = paginated.length === 0 ? 'block' : 'none';
+
+            const totalPages = Math.ceil(filtered.length / pageSize);
+            const pagination = document.getElementById('pagination');
+            pagination.innerHTML = '';
+
+            if (totalPages > 1) {
+                for (let i = 1; i <= totalPages; i++) {
+                    const li = document.createElement('li');
+                    li.className = `page-item ${i === page ? 'active' : ''}`;
+                    li.innerHTML = `<a class="page-link" href="#" onclick="displayTable(${i}); return false;">${i}</a>`;
+                    pagination.appendChild(li);
+                }
+            }
+        }
+
+        function clearFilters() {
+            document.getElementById('searchFilter').value = '';
+            document.getElementById('minImprovement').value = '';
+            displayTable(1);
+        }
+
+        async function clearAllHistory() {
+            if (!confirm('Are you sure you want to delete ALL compilation history? This cannot be undone.')) {
+                return;
+            }
+            try {
+                const response = await fetch('/api/history/clear', {
+                    method: 'DELETE',
+                    headers: {'Content-Type': 'application/json'}
+                });
+                const data = await response.json();
+                if (data.success) {
+                    alert('History cleared successfully!');
+                    allHistory = [];
+                    loadHistory();
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            } catch (error) {
+                alert('Error clearing history: ' + error.message);
+            }
+        }
+
+        document.getElementById('searchFilter').addEventListener('input', () => displayTable(1));
+        document.getElementById('minImprovement').addEventListener('input', () => displayTable(1));
+
+        window.addEventListener('load', loadHistory);
+    </script>
+</body>
+</html>

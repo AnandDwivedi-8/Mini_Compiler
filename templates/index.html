@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart AI Compiler - Advanced</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .navbar {
+            background: rgba(0, 0, 0, 0.8) !important;
+            backdrop-filter: blur(10px);
+            border-bottom: 2px solid #667eea;
+        }
+
+        .navbar-brand {
+            font-weight: bold;
+            font-size: 1.5rem;
+            color: #667eea !important;
+        }
+
+        .nav-link {
+            color: #fff !important;
+            margin: 0 10px;
+            transition: all 0.3s;
+        }
+
+        .nav-link:hover {
+            color: #667eea !important;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .container-main {
+            margin-top: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.3);
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-weight: bold;
+            padding: 20px;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .editor-container {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        textarea {
+            font-family: 'Monaco', 'Courier New', monospace;
+            font-size: 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 15px;
+            resize: vertical;
+            transition: all 0.3s;
+        }
+
+        textarea:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 10px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-compile {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            color: white;
+            font-weight: bold;
+            padding: 12px 30px;
+            border-radius: 25px;
+            transition: all 0.3s;
+            font-size: 16px;
+        }
+
+        .btn-compile:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+            color: white;
+        }
+
+        .btn-compile:active {
+            transform: scale(0.98);
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+
+        .metric-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .metric-value {
+            font-size: 32px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .metric-label {
+            font-size: 12px;
+            opacity: 0.9;
+            text-transform: uppercase;
+        }
+
+        .improvement-badge {
+            display: inline-block;
+            background: #4caf50;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            margin: 5px 0;
+        }
+
+        .code-block {
+            background: #f5f5f5;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-family: 'Monaco', 'Courier New', monospace;
+            font-size: 13px;
+            overflow-x: auto;
+            line-height: 1.6;
+        }
+
+        .ir-comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+
+        .ir-column h5 {
+            color: #667eea;
+            font-weight: bold;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .ast-container {
+            background: #f9f9f9;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 1rem 0;
+            overflow-x: auto;
+        }
+
+        .ast-svg {
+            max-width: 100%;
+            height: auto;
+        }
+
+        .results-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 2rem;
+        }
+
+        .tab-content {
+            padding: 20px 0;
+        }
+
+        .nav-tabs .nav-link {
+            color: #333 !important;
+            background-color: #f0f0f0 !important;
+            border: none !important;
+            border-bottom: 3px solid transparent !important;
+            font-weight: bold !important;
+            transition: all 0.3s !important;
+            margin-right: 5px !important;
+            border-radius: 8px 8px 0 0 !important;
+        }
+
+        .nav-tabs .nav-link:hover {
+            background-color: #e8e8e8 !important;
+            color: #667eea !important;
+        }
+
+        .nav-tabs .nav-link.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+            color: white !important;
+            border-bottom-color: #667eea !important;
+            border-radius: 10px 10px 0 0 !important;
+        }
+
+        .loading-spinner {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .spinner-border {
+            color: #667eea;
+        }
+
+        .example-code {
+            background: #f0f0f0;
+            border-radius: 5px;
+            padding: 10px;
+            margin: 5px 0;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 12px;
+        }
+
+        .example-code:hover {
+            background: #e0e0e0;
+            transform: scale(1.02);
+        }
+
+        .execution-results {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 10px 0;
+        }
+
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .result-row:last-child {
+            border-bottom: none;
+        }
+
+        .result-var {
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .result-value {
+            font-family: 'Monaco', 'Courier New', monospace;
+            font-weight: bold;
+        }
+
+        footer {
+            background: rgba(0, 0, 0, 0.8);
+            color: #fff;
+            text-align: center;
+            padding: 20px;
+            margin-top: 3rem;
+        }
+
+        @media (max-width: 768px) {
+            .ir-comparison {
+                grid-template-columns: 1fr;
+            }
+
+            .metrics-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .editor-container {
+                flex-direction: column;
+            }
+        }
+
+        .error-alert {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 10px 0;
+        }
+
+        .success-alert {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 10px 0;
+        }
+
+        .feature-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin: 1rem 0;
+        }
+
+        .feature-item {
+            background: #f0f0f0;
+            padding: 10px;
+            border-radius: 5px;
+            text-align: center;
+            font-size: 13px;
+        }
+
+        .feature-item strong {
+            display: block;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-microchip"></i> Smart AI Compiler
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">
+                            <i class="fas fa-code"></i> Compiler
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/history">
+                            <i class="fas fa-history"></i> History
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="container-fluid container-main">
+        <div class="row">
+            <!-- Input Section -->
+            <div class="col-lg-12">
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fas fa-edit"></i> Smart C++ Compiler - Write Your Code
+                    </div>
+                    <div class="card-body">
+                        <!-- Example Codes -->
+                        <div class="mb-3">
+                            <label class="form-label"><strong>Quick Examples:</strong></label>
+                            <div class="example-code" onclick="loadExample(1)">
+                                <strong>1: Simple Math</strong> - x=5; y=10; z=x+y;
+                            </div>
+                            <div class="example-code" onclick="loadExample(2)">
+                                <strong>2: Optimization</strong> - a=7*11; (repeated ops)
+                            </div>
+                            <div class="example-code" onclick="loadExample(3)">
+                                <strong>3: Precedence</strong> - x=2+3*4;
+                            </div>
+                            <div class="example-code" onclick="loadExample(4)">
+                                <strong>4: Exponent</strong> - base=2; result=base**power;
+                            </div>
+                            <div class="example-code" onclick="loadExample(5)">
+                                <strong>5: Modulus</strong> - remainder = 25 % 7;
+                            </div>
+                            <div class="example-code" onclick="loadExample(6)">
+                                <strong>6: Floor Division</strong> - each = 100 // 3;
+                            </div>
+                            <div class="example-code" onclick="loadExample(7)">
+                                <strong>7: Complex</strong> - a=2; b=3; result=a+b*c-1;
+                            </div>
+                            <div class="example-code" onclick="loadExample(8)">
+                                <strong>8: Parentheses</strong> - z=(x+5)*(y-1);
+                            </div>
+                            <div class="example-code" onclick="loadExample(9)">
+                                <strong>9: Power Precedence</strong> - base*multiplier**exp;
+                            </div>
+                            <div class="example-code" onclick="loadExample(10)">
+                                <strong>10: Multiple Ops</strong> - div=a//b; mod=a%c;
+                            </div>
+                            <div class="example-code" onclick="loadExample(11)">
+                                <strong>11: Advanced</strong> - z=(x*2)+(y**2)-(x%3);
+                            </div>
+                            <div class="example-code" onclick="loadExample(12)">
+                                <strong>12: Real-world</strong> - final=(price-disc)+tax//100;
+                            </div>
+                        </div>
+
+                        <!-- Editor -->
+                        <div class="editor-container">
+                            <div style="flex: 1;">
+                                <textarea id="codeInput" rows="12" placeholder="Enter your C++ code here...
+Example:
+x = 5;
+y = 10;
+z = x * y;
+result = z + x;"></textarea>
+                            </div>
+                        </div>
+
+                        <!-- Compile Button -->
+                        <div class="text-center" style="margin-top: 1rem;">
+                            <button class="btn-compile" onclick="compileCode()">
+                                <i class="fas fa-play"></i> Compile & Optimize
+                            </button>
+                            <button class="btn btn-secondary" onclick="clearCode()" style="margin-left: 10px;">
+                                <i class="fas fa-trash"></i> Clear
+                            </button>
+                        </div>
+
+                        <!-- Loading Spinner -->
+                        <div class="loading-spinner" id="loadingSpinner">
+                            <div class="spinner-border" role="status">
+                                <span class="visually-hidden">Compiling...</span>
+                            </div>
+                            <p style="margin-top: 10px; color: #667eea;">Compiling your code...</p>
+                        </div>
+
+                        <!-- Error Alert -->
+                        <div id="errorAlert" style="display: none;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div id="resultsSection" style="display: none; margin-top: 2rem;">
+            <!-- Compilation Title -->
+            <div class="row" style="margin-bottom: 1.5rem;">
+                <div class="col-lg-12">
+                    <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 20px; border-radius: 10px;">
+                        <h3 style="margin: 0; display: inline-block;"><i class="fas fa-check-circle"></i> Compilation Result #<span id="compilationId">-</span></h3>
+                        <p style="margin: 5px 0 0 0; opacity: 0.9;"><i class="fas fa-clock"></i> <span id="compilationTime">-</span></p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row">
+                <!-- Metrics -->
+                <div class="col-lg-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="fas fa-tachometer-alt"></i> Compilation Metrics
+                        </div>
+                        <div class="card-body">
+                            <div class="metrics-grid" id="metricsGrid"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabs for Results -->
+            <div class="row" style="margin-top: 2rem;">
+                <div class="col-lg-12">
+                    <div class="card">
+                        <ul class="nav nav-tabs" id="resultTabs" role="tablist" style="background: #f5f5f5; border-bottom: 2px solid #667eea;">
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link active" id="source-tab" data-bs-toggle="tab" data-bs-target="#source" type="button">
+                                    <i class="fas fa-code"></i> Source Code
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="ast-tab" data-bs-toggle="tab" data-bs-target="#ast" type="button">
+                                    <i class="fas fa-tree"></i> AST Visualization
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="ir-tab" data-bs-toggle="tab" data-bs-target="#ir" type="button">
+                                    <i class="fas fa-sitemap"></i> IR Code
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="execution-tab" data-bs-toggle="tab" data-bs-target="#execution" type="button">
+                                    <i class="fas fa-play-circle"></i> Execution Results
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="features-tab" data-bs-toggle="tab" data-bs-target="#features" type="button">
+                                    <i class="fas fa-sliders-h"></i> Features & Analysis
+                                </button>
+                            </li>
+                        </ul>
+
+                        <div class="tab-content">
+                            <!-- Source Code Tab -->
+                            <div class="tab-pane fade show active" id="source" role="tabpanel">
+                                <div style="background: #f9f9f9; padding: 20px; border-radius: 10px;">
+                                    <h5><i class="fas fa-file-code"></i> Compiled Source Code</h5>
+                                    <div class="code-block" id="sourceCode" style="margin-top: 15px; background: white; border: 1px solid #ddd; padding: 15px; border-radius: 5px; max-height: 400px; overflow-y: auto; font-family: 'Courier New', monospace; white-space: pre-wrap; word-break: break-all;"></div>
+                                </div>
+                            </div>
+
+                            <!-- AST Visualization Tab -->
+                            <div class="tab-pane fade" id="ast" role="tabpanel">
+                                <div class="ast-container">
+                                    <h5 style="color: #667eea; margin-bottom: 15px;">Abstract Syntax Tree</h5>
+                                    <div id="astVisualization"></div>
+                                </div>
+                            </div>
+
+                            <!-- IR Code Tab -->
+                            <div class="tab-pane fade" id="ir" role="tabpanel">
+                                <div class="ir-comparison">
+                                    <div>
+                                        <h5><i class="fas fa-code"></i> Original IR</h5>
+                                        <div class="code-block" id="originalIR"></div>
+                                        <div style="background: #e8f5e9; border-left: 4px solid #4caf50; padding: 12px; margin-top: 10px; border-radius: 5px;">
+                                            <strong style="color: #2e7d32;">Execution Results:</strong>
+                                            <div id="executionResultsOriginal" style="margin-top: 8px; font-family: 'Monaco', monospace; font-size: 13px;"></div>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <h5><i class="fas fa-magic"></i> Optimized IR</h5>
+                                        <div class="code-block" id="optimizedIR"></div>
+                                        <div style="background: #e3f2fd; border-left: 4px solid #2196F3; padding: 12px; margin-top: 10px; border-radius: 5px;">
+                                            <strong style="color: #1565c0;">Execution Results:</strong>
+                                            <div id="executionResultsOptimized" style="margin-top: 8px; font-family: 'Monaco', monospace; font-size: 13px;"></div>
+                                        </div>
+                                        <div style="text-align: center; margin-top: 10px;">
+                                            <span class="improvement-badge" id="improvementBadge"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div style="background: #f9f9f9; padding: 15px; border-radius: 10px; margin-top: 1rem;">
+                                    <strong>Best Optimization Sequence Applied:</strong>
+                                    <span id="bestSequence" style="color: #667eea; font-weight: bold; margin-left: 10px;"></span>
+                                </div>
+                            </div>
+
+                            <!-- Execution Results Tab -->
+                            <div class="tab-pane fade" id="execution" role="tabpanel">
+                                <div style="background: #f9f9f9; padding: 20px; border-radius: 10px;">
+                                    <h5><i class="fas fa-chart-line"></i> Compilation Analysis</h5>
+                                    <div id="analysisMetrics" style="margin-top: 15px; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem;"></div>
+                                    <hr style="margin: 20px 0;">
+                                    <div id="executionResults" style="margin-top: 15px;"></div>
+                                </div>
+                            </div>
+
+                            <!-- Features & Analysis Tab -->
+                            <div class="tab-pane fade" id="features" role="tabpanel">
+                                <div style="background: #f9f9f9; padding: 20px; border-radius: 10px;">
+                                    <!-- Statistics -->
+                                    <h5 style="color: #667eea; margin-bottom: 15px;"><i class="fas fa-chart-bar"></i> Compilation Statistics</h5>
+                                    <div id="statsGrid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; margin-bottom: 30px;"></div>
+                                    
+                                    <!-- Charts using Bootstrap Grid (same as results.html) -->
+                                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin: 30px 0;">
+                                        <div style="background: white; border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); padding: 15px;">
+                                            <h6 style="color: #667eea; margin-bottom: 15px; font-weight: bold;"><i class="fas fa-chart-line"></i> Cost Reduction Trends</h6>
+                                            <div style="position: relative; height: 300px; margin: 20px 0;">
+                                                <canvas id="costChart"></canvas>
+                                            </div>
+                                        </div>
+                                        <div style="background: white; border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); padding: 15px;">
+                                            <h6 style="color: #667eea; margin-bottom: 15px; font-weight: bold;"><i class="fas fa-tachometer-alt"></i> Execution Time Trends</h6>
+                                            <div style="position: relative; height: 300px; margin: 20px 0;">
+                                                <canvas id="timeChart"></canvas>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Recent Compilations Table -->
+                                    <h5 style="color: #667eea; margin-top: 30px; margin-bottom: 15px;"><i class="fas fa-list"></i> Top 10 Recent Compilations</h5>
+                                    <div style="background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 5px 15px rgba(0,0,0,0.1);">
+                                        <table class="table table-hover" style="margin: 0;">
+                                            <thead style="background: #f5f5f5; border-bottom: 2px solid #667eea;">
+                                                <tr>
+                                                    <th style="color: #667eea; font-weight: bold;">Source Code</th>
+                                                    <th style="color: #667eea; font-weight: bold;">Optimization</th>
+                                                    <th style="color: #667eea; font-weight: bold;">Improvement %</th>
+                                                    <th style="color: #667eea; font-weight: bold;">Exec Time (ms)</th>
+                                                    <th style="color: #667eea; font-weight: bold;">Timestamp</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="resultsTable"></tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2026 Smart AI Compiler - Advanced Web Interface | Powered by Flask & SQLAlchemy</p>
+        <small>Last Updated: March 2026 | Version 2.0</small>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const examples = {
+            1: `x = 5;
+y = 10;
+z = x + y;
+result = z * 2;`,
+            2: `a = 7 * 11;
+b = 7 * 11;
+c = a + b;
+final = c + a;`,
+            3: `x = 2 + 3 * 4;
+y = 10 - 5 / 2;
+z = x + y;`,
+            4: `base = 2;
+power = 8;
+result = base ** power;`,
+            5: `number = 25;
+divisor = 7;
+remainder = number % divisor;`,
+            6: `total = 100;
+parts = 3;
+each = total // parts;`,
+            7: `a = 2;
+b = 3;
+c = 4;
+result = a + b * c - 1;`,
+            8: `x = 10;
+y = 3;
+z = (x + 5) * (y - 1);
+final = z / 2;`,
+            9: `base = 5;
+multiplier = 2;
+exponent = 3;
+result = base * multiplier ** exponent;`,
+            10: `a = 100;
+b = 20;
+c = 3;
+div = a // b;
+mod = a % c;
+final = div + mod;`,
+            11: `x = 15;
+y = 4;
+z = (x * 2) + (y ** 2) - (x % 3);`,
+            12: `price = 100;
+discount = 10;
+tax = 5;
+final = (price - discount) + (price - discount) * tax // 100;`
+        };
+
+        function loadExample(num) {
+            document.getElementById('codeInput').value = examples[num];
+        }
+
+        function clearCode() {
+            document.getElementById('codeInput').value = '';
+            document.getElementById('resultsSection').style.display = 'none';
+        }
+
+        async function compileCode() {
+            const code = document.getElementById('codeInput').value.trim();
+            
+            if (!code) {
+                showError('Please enter some code');
+                return;
+            }
+
+            document.getElementById('loadingSpinner').style.display = 'block';
+            document.getElementById('errorAlert').style.display = 'none';
+
+            try {
+                const response = await fetch('/api/compile', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ code: code })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    showError(data.error || 'Compilation failed');
+                    return;
+                }
+
+                // Save compilation results to localStorage
+                localStorage.setItem('lastCompilationData', JSON.stringify(data));
+                
+                displayResults(data);
+                document.getElementById('resultsSection').style.display = 'block';
+                
+                // Scroll to results
+                document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth' });
+            } catch (error) {
+                showError(error.message);
+            } finally {
+                document.getElementById('loadingSpinner').style.display = 'none';
+            }
+        }
+
+        function showError(message) {
+            const alert = document.getElementById('errorAlert');
+            alert.innerHTML = `<div class="error-alert"><strong>Error:</strong> ${message}</div>`;
+            alert.style.display = 'block';
+        }
+
+        function displayResults(data) {
+            const m = data.metrics;
+            
+            // Fetch total compilations to show as the result number
+            fetch('/api/statistics')
+                .then(r => r.json())
+                .then(stats => {
+                    document.getElementById('compilationId').textContent = stats.total_compilations;
+                })
+                .catch(() => {
+                    document.getElementById('compilationId').textContent = data.id;
+                });
+            
+            // Use the timestamp from result if available, otherwise use current time
+            let compilationTime = new Date().toLocaleString();
+            if (data.timestamp) {
+                compilationTime = new Date(data.timestamp).toLocaleString();
+            }
+            document.getElementById('compilationTime').textContent = compilationTime;
+            
+            // Display source code
+            const sourceCode = data.source_code || 'Source code not available';
+            document.getElementById('sourceCode').textContent = sourceCode;
+
+            // Metrics Grid
+            const metricsHTML = `
+                <div class="metric-card">
+                    <div class="metric-label">Original Instructions</div>
+                    <div class="metric-value">${m.original_instructions}</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Optimized Instructions</div>
+                    <div class="metric-value">${m.optimized_instructions}</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Original Cost</div>
+                    <div class="metric-value">${m.original_cost}</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Optimized Cost</div>
+                    <div class="metric-value">${m.optimized_cost}</div>
+                </div>
+                <div class="metric-card" style="background: linear-gradient(135deg, #4caf50 0%, #45a049 100%);">
+                    <div class="metric-label">Cost Reduction</div>
+                    <div class="metric-value">${m.cost_reduction_percent}%</div>
+                </div>
+                <div class="metric-card" style="background: linear-gradient(135deg, #2196F3 0%, #1976D2 100%);">
+                    <div class="metric-label">Optimization Applied</div>
+                    <div class="metric-value" id="optimizationApplied">Yes</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Execution Time</div>
+                    <div class="metric-value">${m.execution_time_ms.toFixed(2)}ms</div>
+                </div>
+            `;
+            document.getElementById('metricsGrid').innerHTML = metricsHTML;
+
+            // IR Code
+            document.getElementById('originalIR').innerHTML = data.ir.original.join('\n');
+            document.getElementById('optimizedIR').innerHTML = data.ir.optimized.join('\n');
+            document.getElementById('improvementBadge').innerHTML = `↓ ${m.cost_reduction_percent}% COST REDUCTION`;
+            document.getElementById('bestSequence').textContent = data.best_sequence;
+            
+            // Display execution results for both IRs
+            // Ensure execution_results exists (for compatibility with old cached results)
+            if (!data.execution_results) {
+                data.execution_results = { original: {}, optimized: {} };
+            }
+            
+            const execResultsOrig = data.execution_results.original || {};
+            const execResultsOpt = data.execution_results.optimized || {};
+            
+            let execOrigHTML = '';
+            if (Object.keys(execResultsOrig).length > 0) {
+                for (const [key, value] of Object.entries(execResultsOrig)) {
+                    execOrigHTML += `<div style="margin: 4px 0;"><span style="font-weight: bold;">${key}</span> = <span style="color: #2e7d32;">${value}</span></div>`;
+                }
+            } else {
+                execOrigHTML = '<span style="opacity: 0.7;">No variables</span>';
+            }
+            document.getElementById('executionResultsOriginal').innerHTML = execOrigHTML;
+            
+            let execOptHTML = '';
+            if (Object.keys(execResultsOpt).length > 0) {
+                for (const [key, value] of Object.entries(execResultsOpt)) {
+                    execOptHTML += `<div style="margin: 4px 0;"><span style="font-weight: bold;">${key}</span> = <span style="color: #1565c0;">${value}</span></div>`;
+                }
+            } else {
+                execOptHTML = '<span style="opacity: 0.7;">No variables</span>';
+            }
+            document.getElementById('executionResultsOptimized').innerHTML = execOptHTML;
+
+            // AST Visualization
+            if (data.ast_visualization) {
+                document.getElementById('astVisualization').innerHTML = data.ast_visualization;
+            }
+
+            // Execution Results - Moved to Analysis Metrics
+            const execResults = data.execution_results;
+            let execHTML = `<strong>Execution Results:</strong><br>`;
+            for (const [key, value] of Object.entries(execResults)) {
+                execHTML += `
+                    <div class="result-row">
+                        <span class="result-var">${key}</span>
+                        <span class="result-value">${value}</span>
+                    </div>
+                `;
+            }
+            execHTML += '<hr>';
+            
+            // Add Best Sequence
+            execHTML += `<strong>Best Optimization Sequence:</strong> <span style="color: #667eea; font-weight: bold;">${data.best_sequence}</span><br>`;
+            execHTML += `<strong>Cost Reduction:</strong> <span style="color: #4caf50; font-weight: bold;">${m.cost_reduction_percent}%</span>`;
+            
+            document.getElementById('executionResults').innerHTML = execHTML || '<p>No execution results</p>';
+
+            // Analysis Metrics for execution tab
+            const analysisHTML = `
+                <div class="metric-card">
+                    <div class="metric-label">Original Cost</div>
+                    <div class="metric-value">${m.original_cost}</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Optimized Cost</div>
+                    <div class="metric-value">${m.optimized_cost}</div>
+                </div>
+                <div class="metric-card" style="background: linear-gradient(135deg, #4caf50 0%, #45a049 100%);">
+                    <div class="metric-label">Cost Reduction</div>
+                    <div class="metric-value">${m.cost_reduction_percent}%</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Instruction Count</div>
+                    <div class="metric-value">${m.original_instructions} → ${m.optimized_instructions}</div>
+                </div>
+            `;
+            document.getElementById('analysisMetrics').innerHTML = analysisHTML;
+            
+            // Load statistics and history for Features & Analysis tab
+            loadStatistics();
+            loadHistory();
+            
+            // Initialize Bootstrap tabs
+            const tabButtons = document.querySelectorAll('#resultTabs button');
+            tabButtons.forEach(button => {
+                const tab = new bootstrap.Tab(button);
+                button.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    tab.show();
+                });
+            });
+            
+            // Show the first tab by default (Source Code)
+            const firstTab = document.getElementById('source-tab');
+            if (firstTab) {
+                new bootstrap.Tab(firstTab).show();
+            }
+        }
+
+        // Load example on page load and restore last compilation if available
+        window.addEventListener('load', () => {
+            document.getElementById('codeInput').value = examples[1];
+            
+            // Clear old cached compilation data that might not have execution_results
+            localStorage.removeItem('lastCompilationData');
+            
+            // Check if coming from history viewer with a result
+            const viewingResult = sessionStorage.getItem('viewingResult');
+            if (viewingResult) {
+                try {
+                    const data = JSON.parse(viewingResult);
+                    displayResults(data);
+                    document.getElementById('resultsSection').style.display = 'block';
+                    // Clear it so it doesn't persist on reload
+                    sessionStorage.removeItem('viewingResult');
+                    // Scroll to results
+                    setTimeout(() => {
+                        document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth' });
+                    }, 100);
+                } catch (e) {
+                    console.log('Could not display viewing result');
+                }
+            }
+            
+            // Try to restore last compilation results
+            const savedData = localStorage.getItem('lastCompilationData');
+            if (savedData) {
+                try {
+                    const data = JSON.parse(savedData);
+                    // Only restore if it has the new properties
+                    if (data.execution_results) {
+                        displayResults(data);
+                        document.getElementById('resultsSection').style.display = 'block';
+                    }
+                } catch (e) {
+                    console.log('Could not restore compilation data');
+                }
+            }
+        });
+
+        let chartInstances = {};
+
+        async function loadStatistics() {
+            try {
+                const stats = await fetch('/api/statistics').then(r => r.json());
+                console.log('Statistics loaded:', stats);
+                
+                const statsHTML = `
+                    <div class="metric-card">
+                        <div class="metric-label">Total Compilations</div>
+                        <div class="metric-value">${stats.total_compilations}</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">Avg Improvement</div>
+                        <div class="metric-value">${parseFloat(stats.avg_improvement_percent).toFixed(2)}%</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">Avg Exec Time</div>
+                        <div class="metric-value">${parseFloat(stats.avg_execution_time_ms).toFixed(2)}ms</div>
+                    </div>
+                `;
+                document.getElementById('statsGrid').innerHTML = statsHTML;
+            } catch (error) {
+                console.error('Error loading statistics:', error);
+            }
+        }
+
+        async function loadHistory() {
+            try {
+                const history = await fetch('/api/history').then(r => r.json());
+                console.log('History loaded:', history);
+                
+                // Limit to recent 10 compilations for display
+                const recentLimit = 10;
+                const recentCompilations = history.slice(0, recentLimit);
+                
+                const tbody = document.getElementById('resultsTable');
+                tbody.innerHTML = recentCompilations.map(h => `
+                    <tr style="cursor: pointer; transition: all 0.3s;" 
+                        onmouseover="this.style.background='#f0f0f0'" 
+                        onmouseout="this.style.background='white'">
+                        <td>
+                            <code style="background: #f5f5f5; padding: 5px 10px; border-radius: 5px; 
+                                         font-size: 0.85rem; display: inline-block; max-width: 300px; 
+                                         white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                                ${h.source_code_preview.replace(/\n/g, ' ')}
+                            </code>
+                        </td>
+                        <td><span class="badge bg-info">${h.optimization_applied}</span></td>
+                        <td>
+                            <span class="badge" style="background: linear-gradient(135deg, #4caf50 0%, #45a049 100%); 
+                                                       color: white;">${parseFloat(h.improvement_percent).toFixed(2)}%</span>
+                        </td>
+                        <td>${parseFloat(h.execution_time_ms).toFixed(2)}ms</td>
+                        <td><small>${new Date(h.timestamp).toLocaleString()}</small></td>
+                    </tr>
+                `).join('');
+
+                // Create charts with only recent compilations
+                if (recentCompilations.length > 0) {
+                    const costData = recentCompilations.map(h => parseFloat(h.improvement_percent));
+                    const timeData = recentCompilations.map(h => parseFloat(h.execution_time_ms));
+                    const labels = recentCompilations.map((_, i) => `#${i+1}`);
+
+                    createChart('costChart', labels, costData, 'Cost Reduction % (Recent)', '#4caf50');
+                    createChart('timeChart', labels, timeData, 'Execution Time (Recent)', '#667eea');
+                }
+            } catch (error) {
+                console.error('Error loading history:', error);
+            }
+        }
+
+        function createChart(canvasId, labels, data, label, color) {
+            // Destroy existing chart if it exists
+            if (chartInstances[canvasId]) {
+                chartInstances[canvasId].destroy();
+            }
+
+            const canvas = document.getElementById(canvasId);
+            if (!canvas) return;
+
+            const ctx = canvas.getContext('2d');
+            chartInstances[canvasId] = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: label,
+                        data: data,
+                        borderColor: color,
+                        backgroundColor: color + '20',
+                        tension: 0.4,
+                        fill: true,
+                        pointRadius: 5,
+                        pointBackgroundColor: color,
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            labels: { color: '#667eea', font: { weight: 'bold' } }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: '#e0e0e0' },
+                            ticks: { color: '#667eea' }
+                        },
+                        x: {
+                            grid: { color: '#e0e0e0' },
+                            ticks: { color: '#667eea' }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Refresh dashboard when history changes in another tab
+        window.addEventListener('storage', (e) => {
+            if (e.key === 'historyUpdated') {
+                loadStatistics();
+                loadHistory();
+            }
+        });
+
+        // Also check for focus change (when user switches back from history tab)
+        window.addEventListener('focus', () => {
+            loadStatistics();
+            loadHistory();
+        });
+    </script>
+</body>
+</html>
