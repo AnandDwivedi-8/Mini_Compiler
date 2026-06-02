@@ -63,6 +63,15 @@ htmlcov/
 # Replit specific
 .replit
 
+# Deployment & Infrastructure (keep private)
+DEPLOYMENT.md
+deployment/
+.deploy/
+secrets/
+docker-compose.yml
+docker-compose.prod.yml
+.github/secrets/
+
 # Node modules (if using any frontend build tools)
 node_modules/
 npm-debug.log
